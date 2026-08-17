@@ -1,31 +1,56 @@
+const msg = document.createElement("h2");
+msg.textContent = ("Welcome to Rock, Paper, Scissors! Please enter your choice: rock, paper, or scissors.");
+document.body.appendChild(msg);
+
+let humanScore = 0;
+let computerScore = 0;
+let myButtons;
+
 function getComputerChoice() {  
     let numChoice = Math.floor(Math.random() * 3) + 1;
     let computerChoice;
     switch(numChoice) {
-        case 1: computerChoice = "paper";
+        case 1: computerChoice = "Paper";
         break;
-        case 2: computerChoice = "rock";
+        case 2: computerChoice = "Rock";
         break;
-        case 3: computerChoice = "scissors";
+        case 3: computerChoice = "Scissors";
         break;
     }
     return computerChoice;
 }
 
 function getHumanChoice() {
-let playerChoice = prompt("Welcome to Rock, Paper, Scissors! Please enter your choice: rock, paper, or scissors.");
-return playerChoice;
+    myButtons = document.createElement("div");
+    const rockBtn = document.createElement("button");
+    const paperBtn = document.createElement("button");
+    const scissorsBtn = document.createElement("button");
+    rockBtn.textContent = "Rock";
+    paperBtn.textContent = "Paper";
+    scissorsBtn.textContent = "Scissors";
+
+    myButtons.appendChild(rockBtn);
+    myButtons.appendChild(paperBtn);
+    myButtons.appendChild(scissorsBtn);
+    document.body.appendChild(myButtons);
+
+    let humanChoice;
+    myButtons.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            humanChoice = btn.textContent;
+            myButtons.remove(); 
+            document.querySelectorAll("p").forEach(p => p.remove());
+            playRound(humanChoice, getComputerChoice());       
+        });
+    });
 }
 
-function playGame() {
-    let humanScore = 0;
-    let computerScore = 0;
-
     function playRound(humanChoice, computerChoice) {
-        humanChoice = (humanChoice.toLowerCase()).replace(humanChoice.charAt(0), (humanChoice.charAt(0)).toUpperCase());
-        computerChoice = computerChoice.replace(computerChoice.charAt(0), computerChoice.charAt(0).toUpperCase());
-        
-        console.log(`Bot: ${computerChoice}.`);
+  
+        const roundResult = document.createElement("p");
+        roundResult.textContent = `Bot: ${computerChoice}.`;
+        document.body.appendChild (roundResult);
+
         let result;
         if (humanChoice === computerChoice) {
             result = "tie";
@@ -36,30 +61,40 @@ function playGame() {
         }
 
         if (result === "tie") {
-            console.log("It's a tie!");
+            const roundTieMsg = document.createElement("p");
+            roundTieMsg.textContent = "It's a tie!";
+            document.body.appendChild(roundTieMsg);
         } else if (result === "win") {
-            console.log(`You win! ${humanChoice} beats ${computerChoice}.`);
+            const roundWinMsg = document.createElement("p");
+            roundWinMsg.textContent = `You win! ${humanChoice} beats ${computerChoice}.`;
+            document.body.appendChild(roundWinMsg);
             humanScore++;
         } else {
-            console.log(`You lose! ${computerChoice} beats ${humanChoice}.`);
+            const roundLoseMsg = document.createElement("p");
+            roundLoseMsg.textContent = `You lose! ${computerChoice} beats ${humanChoice}.`;
+            document.body.appendChild(roundLoseMsg);
             computerScore++;
         }
 
-        console.log(`You ${humanScore} - ${computerScore} Bot`);
-    }
+        const score = document.createElement("p");
+        score.textContent = `You ${humanScore} - ${computerScore} Bot`;
+        document.body.appendChild(score);
 
-    for(let round = 1; round <= 5; round++) {
-        const humanSelection = getHumanChoice();
-        const computerSelection = getComputerChoice();
-        playRound(humanSelection, computerSelection);
-    }
-    if (humanScore > computerScore) {
-        console.log("CONGRATULATIONS! YOU WON.")
-    } else if (humanScore < computerScore) {
-        console.log("YOU LOST! HARD LUCK.");
-    } else {
-        console.log("THE GAME IS A TIE!");
-    }
-}
+        if (humanScore === 5 || computerScore === 5) {
+            const endMsg = document.createElement("p");
+            endMsg.textContent = humanScore === 5 ? "CONGRATULATIONS! YOU WON." : "YOU LOST! HARD LUCK.";
+            document.body.appendChild(endMsg);
+            humanScore = 0;
+            computerScore = 0;
+            const playAgain = document.createElement("button");
+            playAgain.textContent = "Play Again";
+            playAgain.addEventListener("click", (e)=> {
+                playAgain.remove();
+                document.querySelectorAll("p").forEach(p => p.remove());
+                getHumanChoice();
+            });
+            document.body.appendChild(playAgain);
+        }  else getHumanChoice();
 
-playGame();
+    }
+    getHumanChoice();
